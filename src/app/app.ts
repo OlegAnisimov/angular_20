@@ -4,7 +4,7 @@ import { DefaultCds } from './default-cds/default-cds';
 import { OnpushCds } from './onpush-cds/onpush-cds';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { AsyncPipe } from '@angular/common';
-
+// TODO: https://angular.dev/guide/templates
 export interface User {
   id: number;
   name: string;
