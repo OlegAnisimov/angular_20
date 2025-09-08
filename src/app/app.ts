@@ -4,6 +4,7 @@ import { DefaultCds } from './default-cds/default-cds';
 import { OnpushCds } from './onpush-cds/onpush-cds';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { AsyncPipe } from '@angular/common';
+import { TestRootServices } from './services/test-root-services';
 
 export interface User {
   id: number;
@@ -17,10 +18,14 @@ export interface User {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, DefaultCds, OnpushCds, AsyncPipe],
+  imports: [DefaultCds, OnpushCds],
   templateUrl: './app.html',
   styleUrl: './app.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    // { provide: TestRootServices, useClass: TestRootServices}
+    { provide: TestRootServices, useValue: { someValue: 'app value'}}
+  ]
 })
 export class App implements OnInit
 //, AfterViewChecked 
@@ -46,7 +51,9 @@ export class App implements OnInit
   needUpdate$: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   testPimitiveInput: number = 0;
 
-constructor() {  
+constructor(
+  private testRootService: TestRootServices,
+) {  
     //       setInterval(() => {
     //   // require view to be updated
     //   this.cdr.markForCheck();
@@ -236,4 +243,21 @@ not triggers
 1. By observable via sunscription in model
 2. By mutation objects
 
+*/ 
+
+/*DI
+
+Зачем Angular использует Dependency Injection?
+Модульность и переиспользование. Ди позволяет разделять ответственность между классами и сервисами. Вы можете создать модульную структуру проекта, где сервисы отвечают за бизнес-логику, а компоненты сосредоточены исключительно на представлении данных. Таким образом, каждый класс занимается своей задачей, и приложение легче поддерживать и расширять.
+Тестируемость. Благодаря DI тесты становятся проще. Вместо непосредственного инстанцирования всех зависимых сервисов вы можете передать mock-версии (фальшивые реализации) ваших сервисов в тестовом окружении. Это значительно упрощает тестирование отдельных частей приложения изолированно друг от друга.
+Управление жизненным циклом сервисов. Используя DI, Angular управляет созданием и уничтожением служб. Например, если служба объявлена на уровне модуля, она создается единожды и сохраняется в течение всей жизни модуля. А если она создана на уровне компонента, то она будет создаваться заново при каждом рендеринге компонента.
+Централизованное управление зависимостями. Вся конфигурация зависимостей централизована в провайдерах. Это значит, что вам не нужно беспокоиться о конкретных реализациях сервисов, пока вы работаете над своим компонентом. Просто объявляете зависимость, и Angular позаботится обо всём остальном.
+Масштабируемость. Архитектура приложения с DI масштабируется лучше. Чем больше проект, тем сложнее становится отслеживать взаимосвязи между классами. DI облегчает этот процесс, автоматизируя создание и предоставление необходимых зависимостей.
+
+
+docs DI from source code angular
+packages\docs\di\di.md
+
+Advansed from official docs
+https://angular.dev/guide/di/hierarchical-dependency-injection
 */ 

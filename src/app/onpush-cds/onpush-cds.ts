@@ -3,18 +3,32 @@ import { AfterViewChecked,
   ChangeDetectorRef, 
   Component, 
   DoCheck, 
-  effect, inject, Input, input, OnChanges, OnDestroy, OnInit, Signal, SimpleChanges } from '@angular/core';
+  effect, Host, inject, Injector, Input, input, OnChanges, OnDestroy, OnInit, Self, Signal, SimpleChanges, 
+  SkipSelf} from '@angular/core';
 import { User } from '../app';
 import { AsyncPipe, CommonModule } from '@angular/common';
 import { AbstractUserList } from '../abstract-user-list/abstract-user-list';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { TestRootServices } from '../services/test-root-services';
+import { TestDirective } from '../directives/test-directive';
 
 @Component({
   selector: 'app-onpush-cds',
-  imports: [CommonModule, AsyncPipe],
+  imports: [CommonModule, AsyncPipe, TestDirective],
   templateUrl: './onpush-cds.html',
   styleUrl: './onpush-cds.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  // If you specify the service class as the provider token, the default behavior is for the injector to instantiate that class using the new operator.
+  providers: [
+    // это создает собстваенный экземпляр TestRootServices на уровне компонента
+    // { provide: TestRootServices, useClass: TestRootServices}
+    // аналог записи выше (shorthand expression)
+    // важно уточнить что экземпляр службы доступен для всех компонентов и директив из шаблона данного компонента
+    // TestRootServices
+
+    // test Host from directive
+    { provide: TestRootServices, useValue: { someValue: 'Component value'}}
+  ]
 })
 export class OnpushCds implements OnInit, OnChanges, DoCheck
 // , AfterViewChecked
@@ -30,11 +44,32 @@ export class OnpushCds implements OnInit, OnChanges, DoCheck
   @Input() testPimitiveInput: number = 0;
 
 
-  constructor() {
-    //     setInterval(() => {
-    //   // require view to be updated
-    //   this.cdr.markForCheck();
-    // }, 1000);
+  /*
+  Resolution modifiers fall into three categories:
+  
+  What to do if Angular doesn't find what you're looking for, that is optional
+  Where to start looking, that is skipSelf
+  Where to stop looking, host and self
+  */
+  constructor(
+    @Self() private injector: Injector,
+
+    //  decorator tells DI to look for `TestRootServices` only in the same injector where `OnpushCds` is defined
+    // те ищет на уровне компонента, попытка иньекции заканчивается ошибкой
+    // Error: NG0201: No provider for _TestRootServices found in NodeInjector
+    // @Self() private testRootService: TestRootServices,
+
+// The `@SkipSelf` decorator tells DI to look for `TestRootServices` in the whole tree starting from the parent injector
+    // @SkipSelf() private testRootService: TestRootServices,
+
+// The `@Host` decorator tells DI to look for `TestRootServices` in this injector, its parent, until it reaches a host (see the section on hosts.) не понятно - почему то ошибка, 
+    // @Host() private testRootService: TestRootServices,
+
+  // classic
+  private testRootService: TestRootServices, 
+  ) {
+    // console.log(this.injector.get(TestRootServices));
+      
   }
 
   // SERVICES
